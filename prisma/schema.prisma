@@ -1,0 +1,31 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id            Int      @id @default(autoincrement())
+  token         String   @unique
+  nombre        String
+  correo        String   @unique
+  area          String?
+  puesto        String?
+  estatus       String   @default("PENDIENTE") // PENDIENTE o AGENDADO
+  citas         Cita[]
+  createdAt     DateTime @default(now())
+}
+
+model Cita {
+  id        Int      @id @default(autoincrement())
+  fecha     String   // Ej: "Lunes 20"
+  hora      String   // Ej: "10:00"
+  usuario   Usuario? @relation(fields: [usuarioId], references: [id])
+  usuarioId Int?     @unique
+  ocupada   Boolean  @default(false)
+
+  @@unique([fecha, hora])
+}

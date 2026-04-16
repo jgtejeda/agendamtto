@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  agenda_db_prod:
+    image: mysql:8.0
+    container_name: agenda_db_prod
+    restart: always
+    environment:
+      MYSQL_DATABASE: agenda_mant
+      MYSQL_ROOT_PASSWORD: production_password_change_me
+    volumes:
+      - db_prod_data:/var/lib/mysql
+    # No exponemos el puerto 3306 al exterior por seguridad
+
+  agenda_app_prod:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    container_name: agenda_app_prod
+    restart: always
+    ports:
+      - "3010:3000"
+    environment:
+      DATABASE_URL: "mysql://root:production_password_change_me@agenda_db_prod:3306/agenda_mant"
+      NEXT_PUBLIC_API_URL: "https://intratur.guanajuato.gob.mx/agendamtto"
+      SMTP_HOST: "smtp.gmail.com"
+      SMTP_PORT: "465"
+      SMTP_USER: "jgtejeda@guanajuato.gob.mx"
+      SMTP_PASSWORD: "cimmrzaafbjamidr"
+    depends_on:
+      - agenda_db_prod
+
+volumes:
+  db_prod_data:

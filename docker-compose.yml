@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: agenda_db
+    restart: always
+    environment:
+      MYSQL_DATABASE: agenda_mant
+      MYSQL_ROOT_PASSWORD: password123
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+  app:
+    build: .
+    container_name: agenda_app
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: "mysql://root:password123@db:3306/agenda_mant"
+      NEXT_PUBLIC_API_URL: "http://localhost:3000"
+    depends_on:
+      - db
+
+volumes:
+  db_data:
